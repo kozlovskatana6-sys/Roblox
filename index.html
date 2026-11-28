@@ -1,0 +1,2110 @@
+<!DOCTYPE html>
+<html lang="uk">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>Roblox Quest & Obby Simulator</title>
+    <!-- Підключення шрифтів для максимальної схожості з фірмовим стилем Roblox -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@600;700;800;900&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    
+    <style>
+        /* ==========================================================================
+           1. ЗМІННІ ТА БАЗОВІ СТИЛІ (АВТЕНТИЧНА ТЕМНА ТЕМА ROBLOX)
+           ========================================================================== */
+        :root {
+            --bg-main: #111216;
+            --bg-header: #191B1F;
+            --bg-card: #232527;
+            --bg-card-hover: #2C2F33;
+            --border-color: #393B3D;
+            --roblox-green: #00B06F;
+            --roblox-green-hover: #00E676;
+            --roblox-green-shadow: #007A4D;
+            --roblox-blue: #00A2FF;
+            --roblox-blue-shadow: #0073B5;
+            --roblox-red: #F74B52;
+            --roblox-gold: #F5B800;
+            --text-primary: #FFFFFF;
+            --text-secondary: #BDBEBE;
+            --radius-sm: 8px;
+            --radius-md: 12px;
+            --radius-lg: 16px;
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            -webkit-tap-highlight-color: transparent;
+        }
+
+        body {
+            font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+            background-color: var(--bg-main);
+            color: var(--text-primary);
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+            overflow-x: hidden;
+            background-image: 
+                radial-gradient(circle at 15% 50%, rgba(0, 162, 255, 0.06) 0%, transparent 45%),
+                radial-gradient(circle at 85% 30%, rgba(0, 176, 111, 0.06) 0%, transparent 45%);
+        }
+
+        h1, h2, h3, .brand-font {
+            font-family: 'Montserrat', sans-serif;
+        }
+
+        /* ==========================================================================
+           2. ШАПКА ПЛАТФОРМИ (NAVBAR)
+           ========================================================================== */
+        header {
+            background-color: var(--bg-header);
+            border-bottom: 1px solid var(--border-color);
+            padding: 12px 20px;
+            position: sticky;
+            top: 0;
+            z-index: 100;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.35);
+        }
+
+        .logo-group {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+
+        /* Фірмовий нахилений квадрат Roblox з отвором всередині */
+        .roblox-logo-icon {
+            width: 34px;
+            height: 34px;
+            background: #FFFFFF;
+            transform: rotate(-14deg);
+            border-radius: 5px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            box-shadow: 0 3px 8px rgba(0,0,0,0.4);
+            flex-shrink: 0;
+        }
+
+        .roblox-logo-icon::after {
+            content: '';
+            width: 11px;
+            height: 11px;
+            background: var(--bg-header);
+            border-radius: 2px;
+        }
+
+        .logo-text {
+            font-weight: 900;
+            font-size: 1.2rem;
+            letter-spacing: 0.5px;
+            text-transform: uppercase;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .badge-studio {
+            background: var(--roblox-blue);
+            color: #fff;
+            font-size: 0.68rem;
+            padding: 3px 7px;
+            border-radius: 5px;
+            font-weight: 800;
+            letter-spacing: 0.6px;
+        }
+
+        .header-controls {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+
+        /* Лічильник Robux у шапці */
+        .robux-pill {
+            background: var(--bg-card);
+            border: 1px solid var(--border-color);
+            padding: 6px 14px;
+            border-radius: 20px;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            font-weight: 700;
+            font-size: 0.95rem;
+            color: var(--roblox-gold);
+        }
+
+        .robux-icon {
+            width: 20px;
+            height: 20px;
+            display: inline-block;
+            flex-shrink: 0;
+        }
+
+        .btn-icon {
+            background: var(--bg-card);
+            border: 1px solid var(--border-color);
+            color: var(--text-primary);
+            width: 40px;
+            height: 40px;
+            border-radius: var(--radius-sm);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            font-size: 1.2rem;
+            transition: all 0.15s ease;
+        }
+
+        .btn-icon:hover {
+            background: var(--bg-card-hover);
+            border-color: #555;
+        }
+
+        /* ==========================================================================
+           3. ОСНОВНИЙ КОНТЕЙНЕР ТА ЕКРАНИ
+           ========================================================================== */
+        main {
+            flex: 1;
+            width: 100%;
+            max-width: 900px;
+            margin: 0 auto;
+            padding: 24px 16px;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+        }
+
+        .screen {
+            display: none;
+            animation: fadeIn 0.35s cubic-bezier(0.16, 1, 0.3, 1);
+        }
+
+        .screen.active {
+            display: block;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(12px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        .card {
+            background: var(--bg-card);
+            border: 1px solid var(--border-color);
+            border-radius: var(--radius-lg);
+            padding: 28px;
+            box-shadow: 0 12px 32px rgba(0, 0, 0, 0.45);
+        }
+
+        /* ==========================================================================
+           4. СТИЛІЗАЦІЯ АВТЕНТИЧНИХ КНОПОК ROBLOX
+           ========================================================================== */
+        .btn {
+            font-family: 'Montserrat', sans-serif;
+            font-weight: 800;
+            font-size: 1.05rem;
+            padding: 14px 28px;
+            border: none;
+            border-radius: var(--radius-md);
+            cursor: pointer;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 10px;
+            transition: transform 0.1s ease, background-color 0.15s ease, box-shadow 0.1s ease;
+            text-decoration: none;
+            user-select: none;
+        }
+
+        .btn:active {
+            transform: translateY(3px);
+        }
+
+        .btn-play {
+            background-color: var(--roblox-green);
+            color: #FFFFFF;
+            box-shadow: 0 5px 0 var(--roblox-green-shadow);
+            font-size: 1.15rem;
+            padding: 16px 36px;
+        }
+
+        .btn-play:hover {
+            background-color: var(--roblox-green-hover);
+        }
+
+        .btn-play:active {
+            box-shadow: 0 2px 0 var(--roblox-green-shadow);
+        }
+
+        .btn-blue {
+            background-color: var(--roblox-blue);
+            color: #FFFFFF;
+            box-shadow: 0 4px 0 var(--roblox-blue-shadow);
+        }
+
+        .btn-blue:hover {
+            filter: brightness(1.1);
+        }
+
+        .btn-blue:active {
+            box-shadow: 0 1px 0 var(--roblox-blue-shadow);
+        }
+
+        .btn-secondary {
+            background-color: #35383C;
+            color: var(--text-primary);
+            box-shadow: 0 4px 0 #222426;
+        }
+
+        .btn-secondary:hover {
+            background-color: #42464B;
+        }
+
+        /* ==========================================================================
+           5. СТАРТОВИЙ ЕКРАН ТА АВАТАР НУБА
+           ========================================================================== */
+        .welcome-grid {
+            display: grid;
+            grid-template-columns: 1fr 220px;
+            gap: 28px;
+            align-items: center;
+        }
+
+        @media (max-width: 680px) {
+            .welcome-grid {
+                grid-template-columns: 1fr;
+                text-align: center;
+            }
+            .noob-showcase {
+                order: -1;
+                margin: 0 auto;
+            }
+        }
+
+        .welcome-title {
+            font-size: 2rem;
+            font-weight: 900;
+            line-height: 1.2;
+            margin-bottom: 14px;
+        }
+
+        .welcome-title span {
+            color: var(--roblox-green-hover);
+        }
+
+        .welcome-desc {
+            color: var(--text-secondary);
+            font-size: 1rem;
+            line-height: 1.6;
+            margin-bottom: 24px;
+        }
+
+        .feature-tags {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 10px;
+            margin-bottom: 28px;
+        }
+
+        @media (max-width: 680px) {
+            .feature-tags {
+                justify-content: center;
+            }
+        }
+
+        .tag {
+            background: rgba(255, 255, 255, 0.06);
+            border: 1px solid var(--border-color);
+            padding: 6px 12px;
+            border-radius: 8px;
+            font-size: 0.85rem;
+            font-weight: 600;
+            color: #E0E0E0;
+        }
+
+        /* CSS 3D-стилізований аватар класичного Roblox Noob */
+        .noob-showcase {
+            background: linear-gradient(145deg, #1A1D24, #2A2E37);
+            border: 2px solid var(--border-color);
+            border-radius: var(--radius-lg);
+            padding: 20px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            position: relative;
+            width: 210px;
+            height: 240px;
+        }
+
+        .noob-avatar {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            animation: floatNoob 2.8s ease-in-out infinite;
+        }
+
+        @keyframes floatNoob {
+            0%, 100% { transform: translateY(0px); }
+            50% { transform: translateY(-8px); }
+        }
+
+        .noob-head {
+            width: 44px;
+            height: 44px;
+            background: #F5CD30;
+            border-radius: 10px;
+            border: 2px solid #C9A318;
+            position: relative;
+            margin-bottom: 3px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .noob-eyes {
+            display: flex;
+            gap: 12px;
+            margin-bottom: 4px;
+        }
+
+        .noob-eye {
+            width: 5px;
+            height: 6px;
+            background: #191B1F;
+            border-radius: 50%;
+        }
+
+        .noob-smile {
+            width: 16px;
+            height: 7px;
+            border-bottom: 3px solid #191B1F;
+            border-radius: 0 0 10px 10px;
+        }
+
+        .noob-upper {
+            display: flex;
+            gap: 3px;
+            margin-bottom: 3px;
+        }
+
+        .noob-arm {
+            width: 20px;
+            height: 54px;
+            background: #F5CD30;
+            border: 2px solid #C9A318;
+            border-radius: 4px;
+        }
+
+        .noob-torso {
+            width: 52px;
+            height: 56px;
+            background: #0D69AC;
+            border: 2px solid #084B7D;
+            border-radius: 4px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: rgba(255,255,255,0.25);
+            font-weight: 900;
+            font-size: 0.75rem;
+        }
+
+        .noob-legs {
+            display: flex;
+            gap: 3px;
+        }
+
+        .noob-leg {
+            width: 24px;
+            height: 54px;
+            background: #A4BD47;
+            border: 2px solid #7C912F;
+            border-radius: 4px;
+        }
+
+        .noob-nametag {
+            background: rgba(0, 0, 0, 0.65);
+            padding: 3px 10px;
+            border-radius: 6px;
+            font-size: 0.75rem;
+            font-weight: 700;
+            margin-bottom: 8px;
+            color: #fff;
+        }
+
+        /* ==========================================================================
+           6. ЕКРАН КВЕСТ-ВІКТОРИНИ
+           ========================================================================== */
+        .quiz-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 16px;
+            gap: 12px;
+        }
+
+        .step-badge {
+            background: rgba(0, 162, 255, 0.15);
+            color: var(--roblox-blue);
+            border: 1px solid rgba(0, 162, 255, 0.35);
+            padding: 6px 14px;
+            border-radius: 8px;
+            font-weight: 700;
+            font-size: 0.9rem;
+        }
+
+        .score-badge {
+            background: rgba(0, 176, 111, 0.15);
+            color: var(--roblox-green-hover);
+            border: 1px solid rgba(0, 176, 111, 0.35);
+            padding: 6px 14px;
+            border-radius: 8px;
+            font-weight: 700;
+            font-size: 0.9rem;
+        }
+
+        .progress-track {
+            width: 100%;
+            height: 10px;
+            background: #15171A;
+            border-radius: 99px;
+            overflow: hidden;
+            margin-bottom: 24px;
+            border: 1px solid var(--border-color);
+        }
+
+        .progress-fill {
+            height: 100%;
+            background: linear-gradient(90deg, var(--roblox-blue), var(--roblox-green-hover));
+            width: 20%;
+            transition: width 0.4s cubic-bezier(0.22, 1, 0.36, 1);
+        }
+
+        .question-text {
+            font-size: 1.35rem;
+            font-weight: 800;
+            margin-bottom: 22px;
+            line-height: 1.4;
+        }
+
+        .options-list {
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+        }
+
+        .option-btn {
+            width: 100%;
+            background: #1B1D20;
+            border: 2px solid var(--border-color);
+            color: var(--text-primary);
+            padding: 16px 20px;
+            border-radius: var(--radius-md);
+            text-align: left;
+            font-size: 1rem;
+            font-weight: 600;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            gap: 14px;
+            transition: all 0.15s ease;
+        }
+
+        .option-btn:hover:not(:disabled) {
+            background: #2A2D32;
+            border-color: var(--roblox-blue);
+            transform: translateX(4px);
+        }
+
+        .option-btn:disabled {
+            cursor: default;
+        }
+
+        .option-letter {
+            width: 32px;
+            height: 32px;
+            background: #2C2F34;
+            border-radius: 8px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-family: 'Montserrat', sans-serif;
+            font-weight: 800;
+            font-size: 0.9rem;
+            flex-shrink: 0;
+        }
+
+        .option-btn.correct {
+            background: rgba(0, 176, 111, 0.2);
+            border-color: var(--roblox-green-hover);
+            color: #FFFFFF;
+        }
+
+        .option-btn.correct .option-letter {
+            background: var(--roblox-green);
+            color: #fff;
+        }
+
+        .option-btn.wrong {
+            background: rgba(247, 75, 82, 0.2);
+            border-color: var(--roblox-red);
+            color: #FFD6D8;
+        }
+
+        .option-btn.wrong .option-letter {
+            background: var(--roblox-red);
+            color: #fff;
+        }
+
+        /* Блок пояснення правильної відповіді */
+        .explanation-box {
+            margin-top: 20px;
+            padding: 18px 20px;
+            border-radius: var(--radius-md);
+            background: #181A1E;
+            border-left: 5px solid var(--roblox-blue);
+            display: none;
+            animation: fadeIn 0.3s ease;
+        }
+
+        .explanation-box.show {
+            display: block;
+        }
+
+        .explanation-box.is-correct {
+            border-left-color: var(--roblox-green-hover);
+        }
+
+        .explanation-box.is-wrong {
+            border-left-color: var(--roblox-red);
+        }
+
+        .explanation-title {
+            font-weight: 800;
+            font-size: 1rem;
+            margin-bottom: 6px;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .explanation-text {
+            color: var(--text-secondary);
+            font-size: 0.95rem;
+            line-height: 1.55;
+        }
+
+        .quiz-footer {
+            margin-top: 24px;
+            display: flex;
+            justify-content: flex-end;
+        }
+
+        /* ==========================================================================
+           7. ЕКРАН РЕЗУЛЬТАТІВ КВЕСТУ
+           ========================================================================== */
+        .result-container {
+            text-align: center;
+        }
+
+        .grade-circle {
+            width: 140px;
+            height: 140px;
+            margin: 0 auto 20px;
+            border-radius: 24px;
+            background: linear-gradient(135deg, #1E2229, #2B303A);
+            border: 3px solid var(--roblox-green-hover);
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            box-shadow: 0 0 30px rgba(0, 230, 118, 0.2);
+            transform: rotate(-3deg);
+        }
+
+        .grade-score {
+            font-family: 'Montserrat', sans-serif;
+            font-size: 2.6rem;
+            font-weight: 900;
+            color: var(--roblox-green-hover);
+            line-height: 1;
+        }
+
+        .grade-max {
+            font-size: 0.9rem;
+            color: var(--text-secondary);
+            font-weight: 700;
+            margin-top: 4px;
+        }
+
+        .rank-badge {
+            display: inline-block;
+            background: linear-gradient(90deg, var(--roblox-blue), #0077FF);
+            color: #fff;
+            font-family: 'Montserrat', sans-serif;
+            font-weight: 800;
+            padding: 8px 20px;
+            border-radius: 99px;
+            font-size: 1rem;
+            margin-bottom: 16px;
+            letter-spacing: 0.5px;
+        }
+
+        .praise-title {
+            font-size: 1.75rem;
+            font-weight: 900;
+            margin-bottom: 12px;
+        }
+
+        .praise-text {
+            color: var(--text-secondary);
+            max-width: 580px;
+            margin: 0 auto 24px;
+            line-height: 1.6;
+            font-size: 1.02rem;
+        }
+
+        .bonus-alert {
+            background: rgba(245, 184, 0, 0.12);
+            border: 1px solid rgba(245, 184, 0, 0.4);
+            color: var(--roblox-gold);
+            padding: 12px 20px;
+            border-radius: var(--radius-md);
+            display: inline-flex;
+            align-items: center;
+            gap: 10px;
+            font-weight: 700;
+            margin-bottom: 28px;
+        }
+
+        .result-actions {
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: center;
+            gap: 16px;
+        }
+
+        /* ==========================================================================
+           8. ЕКРАН 2D-СИМУЛЯЦІЇ ROBLOX OBBY & МАГАЗИНУ СКІНІВ
+           ========================================================================== */
+        .game-top-bar {
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: space-between;
+            align-items: center;
+            gap: 12px;
+            margin-bottom: 14px;
+        }
+
+        .game-stats {
+            display: flex;
+            gap: 12px;
+            flex-wrap: wrap;
+        }
+
+        .stat-box {
+            background: #181A1D;
+            border: 1px solid var(--border-color);
+            padding: 8px 14px;
+            border-radius: var(--radius-sm);
+            font-weight: 700;
+            font-size: 0.9rem;
+            display: flex;
+            align-items: center;
+            gap: 6px;
+        }
+
+        .canvas-wrapper {
+            position: relative;
+            width: 100%;
+            height: 360px;
+            border-radius: var(--radius-md);
+            overflow: hidden;
+            border: 2px solid var(--border-color);
+            background: #141820;
+            touch-action: none;
+            user-select: none;
+        }
+
+        @media (max-width: 600px) {
+            .canvas-wrapper {
+                height: 300px;
+            }
+        }
+
+        canvas {
+            display: block;
+            width: 100%;
+            height: 100%;
+        }
+
+        /* Оверлей поверх Canvas (Старт / OOF! Кінець гри) */
+        .canvas-overlay {
+            position: absolute;
+            inset: 0;
+            background: rgba(17, 18, 22, 0.82);
+            backdrop-filter: blur(4px);
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            padding: 20px;
+            text-align: center;
+            z-index: 10;
+        }
+
+        .canvas-overlay.hidden {
+            display: none;
+        }
+
+        .oof-banner {
+            font-family: 'Montserrat', sans-serif;
+            font-size: 3rem;
+            font-weight: 900;
+            color: var(--roblox-red);
+            text-shadow: 0 4px 16px rgba(247, 75, 82, 0.5);
+            margin-bottom: 8px;
+            letter-spacing: 2px;
+        }
+
+        .controls-hint {
+            margin-top: 12px;
+            font-size: 0.85rem;
+            color: var(--text-secondary);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 8px;
+        }
+
+        /* Магазин скінів під грою */
+        .shop-section {
+            margin-top: 22px;
+            padding-top: 20px;
+            border-top: 1px solid var(--border-color);
+        }
+
+        .shop-title {
+            font-size: 1.15rem;
+            font-weight: 800;
+            margin-bottom: 14px;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .shop-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(175px, 1fr));
+            gap: 12px;
+        }
+
+        .shop-item {
+            background: #1B1D21;
+            border: 2px solid var(--border-color);
+            border-radius: var(--radius-md);
+            padding: 14px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            text-align: center;
+            transition: all 0.15s ease;
+        }
+
+        .shop-item.equipped {
+            border-color: var(--roblox-green-hover);
+            background: rgba(0, 176, 111, 0.08);
+        }
+
+        .shop-item-icon {
+            font-size: 2rem;
+            margin-bottom: 8px;
+        }
+
+        .shop-item-name {
+            font-weight: 700;
+            font-size: 0.92rem;
+            margin-bottom: 4px;
+        }
+
+        .shop-item-desc {
+            font-size: 0.78rem;
+            color: var(--text-secondary);
+            margin-bottom: 12px;
+            flex: 1;
+        }
+
+        .btn-shop {
+            width: 100%;
+            padding: 8px 12px;
+            font-size: 0.85rem;
+            border-radius: 8px;
+        }
+
+        footer {
+            text-align: center;
+            padding: 16px;
+            color: #6E7175;
+            font-size: 0.82rem;
+        }
+    </style>
+</head>
+<body>
+
+    <!-- ======================================================================
+         ШАПКА САЙТУ (ROBLOX HEADER)
+         ====================================================================== -->
+    <header>
+        <div class="logo-group">
+            <div class="roblox-logo-icon" aria-hidden="true"></div>
+            <div class="logo-text">
+                ROBLOX <span class="badge-studio">QUEST & OBBY</span>
+            </div>
+        </div>
+
+        <div class="header-controls">
+            <!-- Баланс Robux -->
+            <div class="robux-pill" title="Твій баланс Robux">
+                <svg class="robux-icon" viewBox="0 0 24 24" fill="none">
+                    <path d="M12 2L20.66 7V17L12 22L3.34 17V7L12 2Z" stroke="#F5B800" stroke-width="2.2" fill="rgba(245, 184, 0, 0.15)"/>
+                    <rect x="9" y="9" width="6" height="6" rx="1" fill="#F5B800"/>
+                </svg>
+                <span id="robux-balance">0</span> R$
+            </div>
+
+            <!-- Перемикач звуку -->
+            <button id="sound-toggle" class="btn-icon" title="Увімкнути / Вимкнути звук" aria-label="Звук">
+                🔊
+            </button>
+        </div>
+    </header>
+
+    <!-- ======================================================================
+         ОСНОВНА РОБОЧА ОБЛАСТЬ
+         ====================================================================== -->
+    <main>
+        <!-- ЕКРАН 1: ПРИВІТАННЯ -->
+        <section id="screen-welcome" class="screen active">
+            <div class="card">
+                <div class="welcome-grid">
+                    <div>
+                        <h1 class="welcome-title">Великий Квест <span>Roblox</span> + Obby Симулятор!</h1>
+                        <p class="welcome-desc">
+                            Перевір, наскільки добре ти знаєш всесвіт Roblox! Дай відповідь на <strong>5 запитань</strong>, зароби до <strong>10 балів</strong> та бонусні Robux, а після фінішу — вирушай у справжній блочний Obby-раннер!
+                        </p>
+                        <div class="feature-tags">
+                            <span class="tag">🎯 5 питань (макс. 10 балів)</span>
+                            <span class="tag">🔀 Перемішування відповідей</span>
+                            <span class="tag">🏃‍♂️ Аркада Obby + Магазин скінів</span>
+                        </div>
+                        <button id="btn-start-quest" class="btn btn-play">
+                            ▶ Почати Квест
+                        </button>
+                    </div>
+
+                    <!-- Фірмовий аватар Нуба -->
+                    <div class="noob-showcase">
+                        <div class="noob-nametag">Noob_Player1</div>
+                        <div class="noob-avatar">
+                            <div class="noob-head">
+                                <div class="noob-eyes">
+                                    <div class="noob-eye"></div>
+                                    <div class="noob-eye"></div>
+                                </div>
+                                <div class="noob-smile"></div>
+                            </div>
+                            <div class="noob-upper">
+                                <div class="noob-arm"></div>
+                                <div class="noob-torso">R</div>
+                                <div class="noob-arm"></div>
+                            </div>
+                            <div class="noob-legs">
+                                <div class="noob-leg"></div>
+                                <div class="noob-leg"></div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- ЕКРАН 2: ВІКТОРИНА (5 ПИТАНЬ) -->
+        <section id="screen-quiz" class="screen">
+            <div class="card">
+                <div class="quiz-header">
+                    <span id="question-counter" class="step-badge">Питання 1 з 5</span>
+                    <span id="current-score-badge" class="score-badge">Бали: 0 / 10</span>
+                </div>
+
+                <div class="progress-track">
+                    <div id="progress-bar" class="progress-fill"></div>
+                </div>
+
+                <h2 id="question-text" class="question-text">Завантаження питання...</h2>
+
+                <div id="options-container" class="options-list">
+                    <!-- Варіанти відповідей генеруються динамічно -->
+                </div>
+
+                <!-- Блок із поясненням правильної відповіді -->
+                <div id="explanation-box" class="explanation-box">
+                    <div id="explanation-title" class="explanation-title"></div>
+                    <p id="explanation-text" class="explanation-text"></p>
+                </div>
+
+                <div class="quiz-footer">
+                    <button id="btn-next-question" class="btn btn-blue" style="display: none;">
+                        Далі ➔
+                    </button>
+                </div>
+            </div>
+        </section>
+
+        <!-- ЕКРАН 3: РЕЗУЛЬТАТИ ТА ПОХВАЛА -->
+        <section id="screen-result" class="screen">
+            <div class="card result-container">
+                <div class="grade-circle">
+                    <div id="final-score" class="grade-score">10</div>
+                    <div class="grade-max">з 10 балів</div>
+                </div>
+
+                <div id="rank-badge" class="rank-badge">🏆 Легенда Roblox</div>
+
+                <h2 id="praise-title" class="praise-title">Неймовірний результат!</h2>
+                <p id="praise-text" class="praise-text"></p>
+
+                <div class="bonus-alert">
+                    <span>💰 Нагорода за проходження квесту:</span>
+                    <strong id="earned-robux-text">+50 R$</strong>
+                </div>
+
+                <div class="result-actions">
+                    <button id="btn-launch-game" class="btn btn-play">
+                        ▶ Грати в Roblox Obby!
+                    </button>
+                    <button id="btn-restart-quest" class="btn btn-secondary">
+                        🔄 Пройти квест ще раз
+                    </button>
+                </div>
+            </div>
+        </section>
+
+        <!-- ЕКРАН 4: СИМУЛЯЦІЯ ГРИ ROBLOX OBBY & ROBUX COLLECTOR -->
+        <section id="screen-game" class="screen">
+            <div class="card">
+                <div class="game-top-bar">
+                    <div class="game-stats">
+                        <div class="stat-box">🏁 Дистанція: <span id="hud-distance">0</span> м</div>
+                        <div class="stat-box">🏆 Рекорд: <span id="hud-highscore">0</span> м</div>
+                        <div class="stat-box" style="color: var(--roblox-gold);">💰 За забіг: <span id="hud-run-robux">0</span> R$</div>
+                    </div>
+                    <button id="btn-back-to-quest" class="btn btn-secondary" style="padding: 8px 16px; font-size: 0.85rem;">
+                        ⬅ До квесту
+                    </button>
+                </div>
+
+                <!-- Ігрове поле HTML5 Canvas -->
+                <div class="canvas-wrapper" id="canvas-wrapper">
+                    <canvas id="obby-canvas"></canvas>
+
+                    <!-- Стартовий екран міні-гри -->
+                    <div id="game-start-overlay" class="canvas-overlay">
+                        <h2 style="font-size: 1.7rem; font-weight: 900; margin-bottom: 10px;">
+                            🧱 Roblox Mega Obby!
+                        </h2>
+                        <p style="color: var(--text-secondary); max-width: 440px; margin-bottom: 20px; line-height: 1.5;">
+                            Перестрибуй прірви та червону лаву (<strong>Kill Bricks</strong>), збирай золоті <strong>Robux</strong> та відкривай круті аксесуари! Доступний <strong>подвійний стрибок</strong>.
+                        </p>
+                        <button id="btn-start-run" class="btn btn-play">
+                            ▶ Почати забіг
+                        </button>
+                    </div>
+
+                    <!-- Екран програшу ("OOF!") -->
+                    <div id="game-over-overlay" class="canvas-overlay hidden">
+                        <div class="oof-banner">OOF!</div>
+                        <p id="gameover-reason" style="font-size: 1.1rem; font-weight: 700; margin-bottom: 6px;">
+                            Ти наступив на лавовий блок!
+                        </p>
+                        <p style="color: var(--text-secondary); margin-bottom: 20px;">
+                            Пройдено: <strong id="final-run-dist" style="color: #fff;">0 м</strong> • Зібрано: <strong id="final-run-coins" style="color: var(--roblox-gold);">0 R$</strong>
+                        </p>
+                        <button id="btn-retry-run" class="btn btn-play">
+                            🔄 Грати знову
+                        </button>
+                    </div>
+                </div>
+
+                <div class="controls-hint">
+                    <span>🎮 Керування: <strong>Пробіл</strong>, <strong>Стрілка вгору</strong> або <strong>Клік / Тап</strong> по екрану (2x для подвійного стрибка)</span>
+                    <span style="color: var(--roblox-green-hover); font-weight: 700;">● Сервер онлайн</span>
+                </div>
+
+                <!-- Міні-магазин скінів та аксесуарів за Robux -->
+                <div class="shop-section">
+                    <h3 class="shop-title">🛒 Каталог Аватара (Витрачай зібрані Robux!)</h3>
+                    <div id="shop-grid" class="shop-grid">
+                        <!-- Картки товарів генеруються через JS -->
+                    </div>
+                </div>
+            </div>
+        </section>
+    </main>
+
+    <footer>
+        Roblox Fan Quest & Obby Simulator • Створено для GitHub Pages
+    </footer>
+
+    <!-- ======================================================================
+         JAVASCRIPT: ЗВУК (WEB AUDIO API), ЛОГІКА КВЕСТУ ТА 2D-ГРА
+         ====================================================================== -->
+    <script>
+        /* ====================================================================
+           1. ЗВУКОВИЙ РУШІЙ (WEB AUDIO API - БЕЗ ЗОВНІШНІХ ФАЙЛІВ)
+           ==================================================================== */
+        class SoundEngine {
+            constructor() {
+                this.ctx = null;
+                this.muted = false;
+            }
+
+            init() {
+                if (!this.ctx) {
+                    const AudioContext = window.AudioContext || window.webkitAudioContext;
+                    this.ctx = new AudioContext();
+                }
+                if (this.ctx.state === 'suspended') {
+                    this.ctx.resume();
+                }
+            }
+
+            toggleMute() {
+                this.muted = !this.muted;
+                return this.muted;
+            }
+
+            // Легкий UI-клік
+            playClick() {
+                if (this.muted) return;
+                this.init();
+                const osc = this.ctx.createOscillator();
+                const gain = this.ctx.createGain();
+                osc.type = 'sine';
+                osc.frequency.setValueAtTime(620, this.ctx.currentTime);
+                osc.frequency.exponentialRampToValueAtTime(300, this.ctx.currentTime + 0.06);
+                gain.gain.setValueAtTime(0.15, this.ctx.currentTime);
+                gain.gain.exponentialRampToValueAtTime(0.001, this.ctx.currentTime + 0.06);
+                osc.connect(gain);
+                gain.connect(this.ctx.destination);
+                osc.start();
+                osc.stop(this.ctx.currentTime + 0.06);
+            }
+
+            // Переможний акорд при правильній відповіді
+            playCorrect() {
+                if (this.muted) return;
+                this.init();
+                const notes = [523.25, 659.25, 783.99, 1046.50]; // C5, E5, G5, C6
+                notes.forEach((freq, idx) => {
+                    const osc = this.ctx.createOscillator();
+                    const gain = this.ctx.createGain();
+                    osc.type = 'triangle';
+                    const start = this.ctx.currentTime + idx * 0.06;
+                    osc.frequency.setValueAtTime(freq, start);
+                    gain.gain.setValueAtTime(0.18, start);
+                    gain.gain.exponentialRampToValueAtTime(0.001, start + 0.35);
+                    osc.connect(gain);
+                    gain.connect(this.ctx.destination);
+                    osc.start(start);
+                    osc.stop(start + 0.35);
+                });
+            }
+
+            // Характерний низький звук помилки в стилі "OOF!"
+            playOof() {
+                if (this.muted) return;
+                this.init();
+                const now = this.ctx.currentTime;
+                
+                // Основний тон падіння
+                const osc1 = this.ctx.createOscillator();
+                const osc2 = this.ctx.createOscillator();
+                const gain = this.ctx.createGain();
+
+                osc1.type = 'sawtooth';
+                osc2.type = 'triangle';
+
+                osc1.frequency.setValueAtTime(210, now);
+                osc1.frequency.exponentialRampToValueAtTime(95, now + 0.28);
+
+                osc2.frequency.setValueAtTime(155, now);
+                osc2.frequency.exponentialRampToValueAtTime(75, now + 0.28);
+
+                gain.gain.setValueAtTime(0.24, now);
+                gain.gain.exponentialRampToValueAtTime(0.001, now + 0.3);
+
+                osc1.connect(gain);
+                osc2.connect(gain);
+                gain.connect(this.ctx.destination);
+
+                osc1.start(now);
+                osc2.start(now);
+                osc1.stop(now + 0.3);
+                osc2.stop(now + 0.3);
+            }
+
+            // Святкові фанфари по завершенню квесту
+            playFanfare() {
+                if (this.muted) return;
+                this.init();
+                const melody = [
+                    { f: 523.25, t: 0, d: 0.14 },
+                    { f: 659.25, t: 0.14, d: 0.14 },
+                    { f: 783.99, t: 0.28, d: 0.14 },
+                    { f: 1046.50, t: 0.44, d: 0.45 }
+                ];
+                melody.forEach(n => {
+                    const osc = this.ctx.createOscillator();
+                    const gain = this.ctx.createGain();
+                    osc.type = 'triangle';
+                    const start = this.ctx.currentTime + n.t;
+                    osc.frequency.setValueAtTime(n.f, start);
+                    gain.gain.setValueAtTime(0.22, start);
+                    gain.gain.exponentialRampToValueAtTime(0.001, start + n.d);
+                    osc.connect(gain);
+                    gain.connect(this.ctx.destination);
+                    osc.start(start);
+                    osc.stop(start + n.d);
+                });
+            }
+
+            // Звук стрибка в Obby
+            playJump(isDouble = false) {
+                if (this.muted) return;
+                this.init();
+                const now = this.ctx.currentTime;
+                const osc = this.ctx.createOscillator();
+                const gain = this.ctx.createGain();
+                osc.type = 'sine';
+                const startFreq = isDouble ? 380 : 250;
+                const endFreq = isDouble ? 740 : 520;
+                osc.frequency.setValueAtTime(startFreq, now);
+                osc.frequency.exponentialRampToValueAtTime(endFreq, now + 0.14);
+                gain.gain.setValueAtTime(0.16, now);
+                gain.gain.exponentialRampToValueAtTime(0.001, now + 0.14);
+                osc.connect(gain);
+                gain.connect(this.ctx.destination);
+                osc.start(now);
+                osc.stop(now + 0.14);
+            }
+
+            // Дзвінкий звук збору монети Robux
+            playCoin() {
+                if (this.muted) return;
+                this.init();
+                const now = this.ctx.currentTime;
+                const osc = this.ctx.createOscillator();
+                const gain = this.ctx.createGain();
+                osc.type = 'sine';
+                osc.frequency.setValueAtTime(987.77, now); // B5
+                osc.frequency.setValueAtTime(1318.51, now + 0.06); // E6
+                gain.gain.setValueAtTime(0.16, now);
+                gain.gain.exponentialRampToValueAtTime(0.001, now + 0.22);
+                osc.connect(gain);
+                gain.connect(this.ctx.destination);
+                osc.start(now);
+                osc.stop(now + 0.22);
+            }
+        }
+
+        const sound = new SoundEngine();
+
+        /* ====================================================================
+           2. ДАНІ КВЕСТ-ВІКТОРИНИ (5 ПИТАНЬ ПРО ROBLOX)
+           ==================================================================== */
+        const QUIZ_QUESTIONS = [
+            {
+                question: "Як називалася бета-версія платформи Roblox під час розробки у 2004 році?",
+                options: [
+                    "DynaBlocks",
+                    "BlockCraft",
+                    "MegaBricks",
+                    "PixelWorld"
+                ],
+                correctText: "DynaBlocks",
+                explanation: "У 2004 році засновники Девід Башукі та Ерік Кассел назвали проєкт DynaBlocks. Вже у 2005 році назву змінили на більш милозвучну Roblox (поєднання слів «Robots» та «Blocks»)."
+            },
+            {
+                question: "Яка мова програмування використовується розробниками для створення ігор у Roblox Studio?",
+                options: [
+                    "Luau (діалект Lua)",
+                    "Python",
+                    "C#",
+                    "Java"
+                ],
+                correctText: "Luau (діалект Lua)",
+                explanation: "Ігри в Roblox пишуться на Luau — швидкій та безпечній мові скриптів, створеній командою Roblox на основі мови Lua 5.1 спеціально для ігрових рушіїв."
+            },
+            {
+                question: "Що означає популярний ігровий жанр «Obby» у світі Roblox?",
+                options: [
+                    "Смуга перешкод (Obstacle Course)",
+                    "Битва на мечах",
+                    "Симулятор будівництва міста",
+                    "Хованки в темряві"
+                ],
+                correctText: "Смуга перешкод (Obstacle Course)",
+                explanation: "«Obby» — це скорочення від англійського «Obstacle Course» (смуга перешкод). Гравцям потрібно стрибати по платформах, уникати пасток і червоних лавових блоків, щоб дійти до фінішу."
+            },
+            {
+                question: "У якому році відбувся офіційний публічний реліз платформи Roblox?",
+                options: [
+                    "2006 рік",
+                    "2010 рік",
+                    "2001 рік",
+                    "2014 рік"
+                ],
+                correctText: "2006 рік",
+                explanation: "Офіційний вихід Roblox відбувся 1 вересня 2006 року. З того часу платформа виросла до десятків мільйонів активних гравців щодня!"
+            },
+            {
+                question: "Як у спільноті Roblox називають класичного персонажа з жовтою головою, синім торсом та зеленими ногами?",
+                options: [
+                    "Noob (Нуб)",
+                    "Guest (Гість)",
+                    "Bacon Hair",
+                    "Builderman"
+                ],
+                correctText: "Noob (Нуб)",
+                explanation: "Класичний аватар із яскраво-жовтою шкірою, синім торсом і зеленими штанами став легендарним символом Roblox та відомий усім як «Noob»."
+            }
+        ];
+
+        /* ====================================================================
+           3. ГЛОБАЛЬНИЙ СТАН ДОДАТКУ
+           ==================================================================== */
+        const state = {
+            robux: 20, // Стартовий бонус
+            currentQuestionIndex: 0,
+            quizScore: 0, // Максимум 10 балів (по 2 за питання)
+            answeredCurrent: false,
+            shuffledQuestions: [],
+            highScore: 0,
+            // Скіни та аксесуари магазину
+            equippedHat: 'none',
+            equippedSkin: 'noob',
+            ownedItems: ['skin_noob']
+        };
+
+        const SHOP_ITEMS = [
+            {
+                id: 'skin_noob',
+                type: 'skin',
+                value: 'noob',
+                name: 'Класичний Noob',
+                desc: 'Легендарний жовто-синьо-зелений стиль',
+                icon: '🟨',
+                price: 0
+            },
+            {
+                id: 'hat_cap',
+                type: 'hat',
+                value: 'cap',
+                name: 'Синя Кепка Roblox',
+                desc: 'Стильний козирок для швидких забігів',
+                icon: '🧢',
+                price: 25
+            },
+            {
+                id: 'hat_crown',
+                type: 'hat',
+                value: 'crown',
+                name: 'Корона Dominus',
+                desc: 'Королівський статус на кожній платформі',
+                icon: '👑',
+                price: 50
+            },
+            {
+                id: 'skin_gold',
+                type: 'skin',
+                value: 'gold',
+                name: 'Золотий Кіборг',
+                desc: 'Сяючий золотий корпус + неоновий слід',
+                icon: '🤖',
+                price: 75
+            }
+        ];
+
+        /* ====================================================================
+           4. УТИЛІТИ ТА НАВІГАЦІЯ ЕКРАНАМИ
+           ==================================================================== */
+        // Алгоритм Фішера-Єйтса для чесного перемішування масиву
+        function shuffleArray(array) {
+            const arr = [...array];
+            for (let i = arr.length - 1; i > 0; i--) {
+                const j = Math.floor(Math.random() * (i + 1));
+                [arr[i], arr[j]] = [arr[j], arr[i]];
+            }
+            return arr;
+        }
+
+        function showScreen(screenId) {
+            document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
+            document.getElementById(screenId).classList.add('active');
+        }
+
+        function updateRobuxUI() {
+            document.getElementById('robux-balance').textContent = state.robux;
+            renderShop();
+        }
+
+        /* ====================================================================
+           5. ЛОГІКА КВЕСТ-ВІКТОРИНИ
+           ==================================================================== */
+        function startQuest() {
+            sound.playClick();
+            state.currentQuestionIndex = 0;
+            state.quizScore = 0;
+            state.answeredCurrent = false;
+
+            // Перемішуємо варіанти відповідей для кожного з 5 питань
+            state.shuffledQuestions = QUIZ_QUESTIONS.map(q => ({
+                ...q,
+                options: shuffleArray(q.options)
+            }));
+
+            showScreen('screen-quiz');
+            renderQuestion();
+        }
+
+        function renderQuestion() {
+            const qIndex = state.currentQuestionIndex;
+            const total = state.shuffledQuestions.length;
+            const currentQ = state.shuffledQuestions[qIndex];
+
+            state.answeredCurrent = false;
+
+            // Оновлення шапки квесту та прогрес-бару
+            document.getElementById('question-counter').textContent = `Питання ${qIndex + 1} з ${total}`;
+            document.getElementById('current-score-badge').textContent = `Бали: ${state.quizScore} / 10`;
+            document.getElementById('progress-bar').style.width = `${((qIndex + 1) / total) * 100}%`;
+            document.getElementById('question-text').textContent = currentQ.question;
+
+            // Ховаємо пояснення та кнопку "Далі"
+            const expBox = document.getElementById('explanation-box');
+            expBox.classList.remove('show', 'is-correct', 'is-wrong');
+            const nextBtn = document.getElementById('btn-next-question');
+            nextBtn.style.display = 'none';
+            nextBtn.textContent = (qIndex === total - 1) ? 'Завершити квест 🏆' : 'Наступне питання ➔';
+
+            // Генеруємо кнопки варіантів
+            const container = document.getElementById('options-container');
+            container.innerHTML = '';
+            const letters = ['A', 'B', 'C', 'D'];
+
+            currentQ.options.forEach((optionText, idx) => {
+                const btn = document.createElement('button');
+                btn.className = 'option-btn';
+                btn.innerHTML = `
+                    <span class="option-letter">${letters[idx]}</span>
+                    <span>${optionText}</span>
+                `;
+                btn.addEventListener('click', () => handleAnswerSelect(btn, optionText, currentQ));
+                container.appendChild(btn);
+            });
+        }
+
+        function handleAnswerSelect(selectedBtn, selectedText, questionObj) {
+            if (state.answeredCurrent) return;
+            state.answeredCurrent = true;
+
+            const isCorrect = (selectedText === questionObj.correctText);
+            const allBtns = document.querySelectorAll('.option-btn');
+
+            allBtns.forEach(btn => {
+                btn.disabled = true;
+                const btnText = btn.querySelector('span:last-child').textContent;
+                if (btnText === questionObj.correctText) {
+                    btn.classList.add('correct');
+                }
+            });
+
+            const expBox = document.getElementById('explanation-box');
+            const expTitle = document.getElementById('explanation-title');
+            const expText = document.getElementById('explanation-text');
+
+            if (isCorrect) {
+                state.quizScore += 2; // Кожне з 5 питань = 2 бали (разом 10)
+                sound.playCorrect();
+                expBox.classList.add('show', 'is-correct');
+                expTitle.innerHTML = '✅ Правильно! +2 бали';
+                expTitle.style.color = 'var(--roblox-green-hover)';
+            } else {
+                selectedBtn.classList.add('wrong');
+                sound.playOof();
+                expBox.classList.add('show', 'is-wrong');
+                expTitle.innerHTML = `❌ Помилка! Правильна відповідь: ${questionObj.correctText}`;
+                expTitle.style.color = 'var(--roblox-red)';
+            }
+
+            document.getElementById('current-score-badge').textContent = `Бали: ${state.quizScore} / 10`;
+            expText.textContent = questionObj.explanation;
+            document.getElementById('btn-next-question').style.display = 'inline-flex';
+        }
+
+        function nextQuestion() {
+            sound.playClick();
+            state.currentQuestionIndex++;
+            if (state.currentQuestionIndex < state.shuffledQuestions.length) {
+                renderQuestion();
+            } else {
+                finishQuest();
+            }
+        }
+
+        function finishQuest() {
+            sound.playFanfare();
+            showScreen('screen-result');
+
+            const score = state.quizScore;
+            document.getElementById('final-score').textContent = score;
+
+            // Нарахування Robux за проходження квесту (по 10 R$ за кожен бал + 10 за участь)
+            const earnedRobux = 10 + score * 5;
+            state.robux += earnedRobux;
+            updateRobuxUI();
+            document.getElementById('earned-robux-text').textContent = `+${earnedRobux} R$`;
+
+            // Персоналізована похвала та звання
+            const rankBadge = document.getElementById('rank-badge');
+            const praiseTitle = document.getElementById('praise-title');
+            const praiseText = document.getElementById('praise-text');
+
+            if (score === 10) {
+                rankBadge.textContent = '👑 Абсолютна Легенда Roblox';
+                praiseTitle.textContent = 'Фантастично! 10 із 10 балів!';
+                praiseText.textContent = 'Ти знаєш історію та секрети Roblox краще за самого Builderman! Молодець, бездоганне проходження! Тепер настав час перевірити твою спритність на справжній смузі перешкод Obby!';
+            } else if (score >= 6) {
+                rankBadge.textContent = '🛠️ Про-Будівельник Roblox Studio';
+                praiseTitle.textContent = 'Чудова робота! Так тримати!';
+                praiseText.textContent = `Ти набрав ${score} із 10 балів — це дуже гідний результат справжнього фаната Roblox! Ти впевнено орієнтуєшся у світі блоків. Забирай свої Robux і гайда в гру!`;
+            } else {
+                rankBadge.textContent = '🟨 Відважний Нуб-Дослідник';
+                praiseTitle.textContent = 'Гарний старт! Молодець, що пройшов квест!';
+                praiseText.textContent = `Ти заробив ${score} із 10 балів і дізнався багато цікавих фактів про Roblox! Кожен про-гравець починав як Нуб. Хапай бонусні Robux і покажи клас у міні-грі Obby!`;
+            }
+        }
+
+        /* ====================================================================
+           6. МАГАЗИН СКІНІВ ТА АКСЕСУАРІВ
+           ==================================================================== */
+        function renderShop() {
+            const grid = document.getElementById('shop-grid');
+            if (!grid) return;
+            grid.innerHTML = '';
+
+            SHOP_ITEMS.forEach(item => {
+                const isOwned = state.ownedItems.includes(item.id);
+                const isEquipped = (item.type === 'skin' && state.equippedSkin === item.value) ||
+                                   (item.type === 'hat' && state.equippedHat === item.value);
+
+                const card = document.createElement('div');
+                card.className = `shop-item ${isEquipped ? 'equipped' : ''}`;
+
+                let btnHTML = '';
+                if (isEquipped) {
+                    btnHTML = `<button class="btn btn-secondary btn-shop" disabled>✔ Одягнено</button>`;
+                } else if (isOwned) {
+                    btnHTML = `<button class="btn btn-blue btn-shop" onclick="equipItem('${item.id}')">Одягнути</button>`;
+                } else {
+                    const canAfford = state.robux >= item.price;
+                    btnHTML = `<button class="btn btn-play btn-shop" ${!canAfford ? 'style="opacity:0.55;"' : ''} onclick="buyItem('${item.id}')">Купити за ${item.price} R$</button>`;
+                }
+
+                card.innerHTML = `
+                    <div class="shop-item-icon">${item.icon}</div>
+                    <div class="shop-item-name">${item.name}</div>
+                    <div class="shop-item-desc">${item.desc}</div>
+                    ${btnHTML}
+                `;
+                grid.appendChild(card);
+            });
+        }
+
+        window.buyItem = function(itemId) {
+            const item = SHOP_ITEMS.find(i => i.id === itemId);
+            if (!item || state.ownedItems.includes(itemId)) return;
+
+            if (state.robux >= item.price) {
+                state.robux -= item.price;
+                state.ownedItems.push(item.id);
+                sound.playCoin();
+                equipItem(itemId);
+                updateRobuxUI();
+            } else {
+                sound.playOof();
+            }
+        };
+
+        window.equipItem = function(itemId) {
+            const item = SHOP_ITEMS.find(i => i.id === itemId);
+            if (!item) return;
+            sound.playClick();
+            if (item.type === 'skin') {
+                state.equippedSkin = item.value;
+            } else if (item.type === 'hat') {
+                state.equippedHat = item.value;
+            }
+            renderShop();
+            if (obbyGame) obbyGame.draw();
+        };
+
+        /* ====================================================================
+           7. 2D-СИМУЛЯЦІЯ ГРИ "ROBLOX MEGA OBBY & ROBUX COLLECTOR" (CANVAS)
+           ==================================================================== */
+        class RobloxObbyGame {
+            constructor(canvasId) {
+                this.canvas = document.getElementById(canvasId);
+                this.ctx = this.canvas.getContext('2d');
+                this.isRunning = false;
+                this.animFrameId = null;
+
+                // Фізика та гравець
+                this.gravity = 0.62;
+                this.jumpForce = -11.8;
+                this.speed = 5.4;
+                this.distance = 0;
+                this.runCoins = 0;
+
+                this.player = {
+                    x: 90,
+                    y: 150,
+                    width: 34,
+                    height: 54,
+                    vy: 0,
+                    jumpsLeft: 2,
+                    runCycle: 0
+                };
+
+                this.platforms = [];
+                this.lavaBricks = [];
+                this.coins = [];
+                this.particles = [];
+                this.bgBlocks = [];
+
+                this.resize();
+                window.addEventListener('resize', () => this.resize());
+                this.initBackground();
+                this.resetWorld();
+            }
+
+            resize() {
+                const wrapper = document.getElementById('canvas-wrapper');
+                if (!wrapper) return;
+                this.canvas.width = wrapper.clientWidth;
+                this.canvas.height = wrapper.clientHeight;
+                if (!this.isRunning) {
+                    this.draw();
+                }
+            }
+
+            initBackground() {
+                this.bgBlocks = [];
+                for (let i = 0; i < 14; i++) {
+                    this.bgBlocks.push({
+                        x: Math.random() * 900,
+                        y: Math.random() * 260,
+                        size: 20 + Math.random() * 35,
+                        speed: 0.4 + Math.random() * 0.7,
+                        color: Math.random() > 0.5 ? 'rgba(0, 162, 255, 0.06)' : 'rgba(0, 176, 111, 0.06)'
+                    });
+                }
+            }
+
+            resetWorld() {
+                this.distance = 0;
+                this.runCoins = 0;
+                this.speed = 5.4;
+                this.particles = [];
+
+                const groundY = this.canvas.height - 65;
+                this.player.y = groundY - this.player.height;
+                this.player.vy = 0;
+                this.player.jumpsLeft = 2;
+
+                // Стартова безпечна платформа
+                this.platforms = [
+                    { x: 0, y: groundY, width: 650, height: 65, color: '#2D323B', topColor: '#00B06F' }
+                ];
+                this.lavaBricks = [];
+                this.coins = [];
+
+                // Початкові монетки для привітання
+                for (let i = 0; i < 4; i++) {
+                    this.coins.push({
+                        x: 280 + i * 55,
+                        y: groundY - 45,
+                        radius: 12,
+                        collected: false,
+                        bob: i * 0.7
+                    });
+                }
+
+                this.generateAhead();
+                this.updateHUD();
+            }
+
+            generateAhead() {
+                let lastPlat = this.platforms[this.platforms.length - 1];
+                while (lastPlat.x + lastPlat.width < this.canvas.width + 700) {
+                    const gap = 75 + Math.random() * 85; // Прірва між блоками
+                    const width = 220 + Math.random() * 240;
+                    const baseGroundY = this.canvas.height - 65;
+                    const heightOffset = (Math.random() - 0.45) * 75;
+                    const y = Math.max(130, Math.min(baseGroundY + 10, baseGroundY + heightOffset));
+
+                    const newX = lastPlat.x + lastPlat.width + gap;
+                    const isBlueTheme = Math.random() > 0.5;
+
+                    const plat = {
+                        x: newX,
+                        y: y,
+                        width: width,
+                        height: this.canvas.height - y,
+                        color: '#262A32',
+                        topColor: isBlueTheme ? '#00A2FF' : '#00B06F'
+                    };
+                    this.platforms.push(plat);
+
+                    // Додаємо лавовий блок (Kill Brick) на широких платформах
+                    if (width > 270 && Math.random() > 0.3) {
+                        const lavaW = 46;
+                        const lavaX = newX + width * 0.45;
+                        this.lavaBricks.push({
+                            x: lavaX,
+                            y: y - 10,
+                            width: lavaW,
+                            height: 12
+                        });
+
+                        // Монетка над лавою для нагороди за стрибок
+                        this.coins.push({
+                            x: lavaX + lavaW / 2,
+                            y: y - 75,
+                            radius: 12,
+                            collected: false,
+                            bob: Math.random() * 3
+                        });
+                    } else {
+                        // Монетки над платформою
+                        const count = 2 + Math.floor(Math.random() * 2);
+                        for (let c = 0; c < count; c++) {
+                            this.coins.push({
+                                x: newX + 45 + c * 45,
+                                y: y - 40,
+                                radius: 12,
+                                collected: false,
+                                bob: c * 0.6
+                            });
+                        }
+                    }
+
+                    lastPlat = plat;
+                }
+            }
+
+            start() {
+                this.resetWorld();
+                this.isRunning = true;
+                document.getElementById('game-start-overlay').classList.add('hidden');
+                document.getElementById('game-over-overlay').classList.add('hidden');
+                if (this.animFrameId) cancelAnimationFrame(this.animFrameId);
+                this.loop();
+            }
+
+            jump() {
+                if (!this.isRunning) return;
+                if (this.player.jumpsLeft > 0) {
+                    const isDouble = (this.player.jumpsLeft === 1);
+                    this.player.vy = this.jumpForce;
+                    this.player.jumpsLeft--;
+                    sound.playJump(isDouble);
+
+                    // Ефект блочних частинок при стрибку
+                    for (let i = 0; i < 7; i++) {
+                        this.particles.push({
+                            x: this.player.x + this.player.width / 2,
+                            y: this.player.y + this.player.height,
+                            vx: (Math.random() - 0.5) * 4,
+                            vy: Math.random() * 2 + 1,
+                            size: 6,
+                            life: 1,
+                            color: isDouble ? '#00A2FF' : '#FFFFFF'
+                        });
+                    }
+                }
+            }
+
+            gameOver(reason) {
+                this.isRunning = false;
+                sound.playOof();
+
+                const distMeters = Math.floor(this.distance / 15);
+                if (distMeters > state.highScore) {
+                    state.highScore = distMeters;
+                }
+                this.updateHUD();
+
+                document.getElementById('gameover-reason').textContent = reason;
+                document.getElementById('final-run-dist').textContent = `${distMeters} м`;
+                document.getElementById('final-run-coins').textContent = `${this.runCoins} R$`;
+                document.getElementById('game-over-overlay').classList.remove('hidden');
+            }
+
+            updateHUD() {
+                document.getElementById('hud-distance').textContent = Math.floor(this.distance / 15);
+                document.getElementById('hud-highscore').textContent = state.highScore;
+                document.getElementById('hud-run-robux').textContent = this.runCoins;
+            }
+
+            update() {
+                // Поступове прискорення
+                this.speed = Math.min(9.5, 5.4 + this.distance * 0.00018);
+                this.distance += this.speed;
+                this.player.runCycle += 0.22;
+
+                // Рух фонових блоків
+                this.bgBlocks.forEach(b => {
+                    b.x -= b.speed;
+                    if (b.x + b.size < 0) b.x = this.canvas.width + 20;
+                });
+
+                // Гравітація гравця
+                const prevBottom = this.player.y + this.player.height;
+                this.player.vy += this.gravity;
+                this.player.y += this.player.vy;
+
+                // Рух платформ та колізії
+                this.platforms.forEach(p => {
+                    p.x -= this.speed;
+
+                    // Приземлення на верхню грань платформи
+                    const withinX = (this.player.x + this.player.width - 6 > p.x) &&
+                                    (this.player.x + 6 < p.x + p.width);
+                    const currBottom = this.player.y + this.player.height;
+
+                    if (withinX && this.player.vy >= 0 && prevBottom <= p.y + 12 && currBottom >= p.y) {
+                        this.player.y = p.y - this.player.height;
+                        this.player.vy = 0;
+                        this.player.jumpsLeft = 2; // Відновлюємо подвійний стрибок
+                    }
+                });
+
+                // Перевірка лавових блоків (Kill Bricks)
+                for (let lava of this.lavaBricks) {
+                    lava.x -= this.speed;
+                    const hitLava = (this.player.x + this.player.width - 7 > lava.x) &&
+                                    (this.player.x + 7 < lava.x + lava.width) &&
+                                    (this.player.y + this.player.height > lava.y + 2) &&
+                                    (this.player.y < lava.y + lava.height);
+                    if (hitLava) {
+                        this.gameOver('Ти наступив на червоний лавовий блок (Kill Brick)!');
+                        return;
+                    }
+                }
+
+                // Збір монет Robux
+                this.coins.forEach(c => {
+                    c.x -= this.speed;
+                    c.bob += 0.08;
+                    if (!c.collected) {
+                        const dx = (this.player.x + this.player.width / 2) - c.x;
+                        const dy = (this.player.y + this.player.height / 2) - c.y;
+                        if (Math.hypot(dx, dy) < c.radius + 22) {
+                            c.collected = true;
+                            this.runCoins += 5;
+                            state.robux += 5;
+                            sound.playCoin();
+                            updateRobuxUI();
+
+                            // Іскри при зборі Robux
+                            for (let i = 0; i < 8; i++) {
+                                this.particles.push({
+                                    x: c.x,
+                                    y: c.y,
+                                    vx: (Math.random() - 0.5) * 5,
+                                    vy: (Math.random() - 0.5) * 5,
+                                    size: 5,
+                                    life: 1,
+                                    color: '#F5B800'
+                                });
+                            }
+                        }
+                    }
+                });
+
+                // Очищення старих об'єктів та генерація нових
+                this.platforms = this.platforms.filter(p => p.x + p.width > -100);
+                this.lavaBricks = this.lavaBricks.filter(l => l.x + l.width > -100);
+                this.coins = this.coins.filter(c => c.x > -100 && !c.collected);
+                this.generateAhead();
+
+                // Частинки
+                if (state.equippedSkin === 'gold' && Math.random() > 0.4) {
+                    this.particles.push({
+                        x: this.player.x,
+                        y: this.player.y + 25,
+                        vx: -2,
+                        vy: (Math.random() - 0.5) * 1.5,
+                        size: 5,
+                        life: 0.8,
+                        color: '#F5B800'
+                    });
+                }
+
+                this.particles.forEach(pt => {
+                    pt.x += pt.vx;
+                    pt.y += pt.vy;
+                    pt.life -= 0.04;
+                });
+                this.particles = this.particles.filter(pt => pt.life > 0);
+
+                // Падіння у прірву
+                if (this.player.y > this.canvas.height + 20) {
+                    this.gameOver('Ти впав у прірву між платформами!');
+                    return;
+                }
+
+                this.updateHUD();
+            }
+
+            drawAvatar() {
+                const p = this.player;
+                const ctx = this.ctx;
+                const isGold = (state.equippedSkin === 'gold');
+
+                // Кольори скіна
+                const headColor = isGold ? '#FFD700' : '#F5CD30';
+                const torsoColor = isGold ? '#E69D00' : '#0D69AC';
+                const legColor = isGold ? '#B8860B' : '#A4BD47';
+
+                // Анімація кроку ніг
+                const swing = (p.vy === 0) ? Math.sin(p.runCycle) * 6 : 5;
+
+                // Задня нога
+                ctx.fillStyle = legColor;
+                ctx.fillRect(p.x + 8 - swing, p.y + 36, 10, 18);
+
+                // Передня нога
+                ctx.fillStyle = isGold ? '#FFDF33' : '#B4CE54';
+                ctx.fillRect(p.x + 14 + swing, p.y + 36, 10, 18);
+
+                // Торс
+                ctx.fillStyle = torsoColor;
+                ctx.fillRect(p.x + 6, p.y + 18, 22, 19);
+
+                // Рука (анімація)
+                ctx.fillStyle = headColor;
+                ctx.fillRect(p.x + 12 - swing * 0.7, p.y + 19, 9, 16);
+
+                // Голова
+                ctx.fillStyle = headColor;
+                ctx.beginPath();
+                ctx.roundRect(p.x + 7, p.y + 1, 20, 16, 4);
+                ctx.fill();
+
+                // Обличчя Нуба (очі та усмішка)
+                ctx.fillStyle = '#111216';
+                ctx.fillRect(p.x + 19, p.y + 6, 2.5, 3);
+                ctx.fillRect(p.x + 24, p.y + 6, 2.5, 3);
+                ctx.fillRect(p.x + 19, p.y + 12, 6, 2);
+
+                // Головні убори (аксесуари з магазину)
+                if (state.equippedHat === 'cap') {
+                    ctx.fillStyle = '#00A2FF';
+                    ctx.fillRect(p.x + 6, p.y - 3, 22, 5);
+                    ctx.fillRect(p.x + 20, p.y, 13, 3); // Козирок
+                } else if (state.equippedHat === 'crown') {
+                    ctx.fillStyle = '#FFD700';
+                    ctx.beginPath();
+                    ctx.moveTo(p.x + 7, p.y + 1);
+                    ctx.lineTo(p.x + 7, p.y - 7);
+                    ctx.lineTo(p.x + 12, p.y - 3);
+                    ctx.lineTo(p.x + 17, p.y - 8);
+                    ctx.lineTo(p.x + 22, p.y - 3);
+                    ctx.lineTo(p.x + 27, p.y - 7);
+                    ctx.lineTo(p.x + 27, p.y + 1);
+                    ctx.closePath();
+                    ctx.fill();
+                }
+            }
+
+            draw() {
+                const ctx = this.ctx;
+                const w = this.canvas.width;
+                const h = this.canvas.height;
+
+                // Темне зоряно-блочне небо Roblox
+                ctx.fillStyle = '#13161D';
+                ctx.fillRect(0, 0, w, h);
+
+                // Декоративні ширяючі блоки на фоні
+                this.bgBlocks.forEach(b => {
+                    ctx.fillStyle = b.color;
+                    ctx.fillRect(b.x, b.y, b.size, b.size);
+                });
+
+                // Платформи з фірмовими шипами Roblox (studs) зверху
+                this.platforms.forEach(p => {
+                    ctx.fillStyle = p.color;
+                    ctx.fillRect(p.x, p.y, p.width, p.height);
+
+                    // Верхня кольорова грань
+                    ctx.fillStyle = p.topColor;
+                    ctx.fillRect(p.x, p.y, p.width, 8);
+
+                    // Фірмові кріплення LEGO/Roblox на поверхні
+                    for (let sx = p.x + 8; sx < p.x + p.width - 12; sx += 22) {
+                        ctx.fillRect(sx, p.y - 3, 12, 3);
+                    }
+                });
+
+                // Неонові червоні лавові блоки (Kill Bricks)
+                this.lavaBricks.forEach(l => {
+                    ctx.save();
+                    ctx.shadowColor = '#FF3B30';
+                    ctx.shadowBlur = 14;
+                    ctx.fillStyle = '#FF3B30';
+                    ctx.fillRect(l.x, l.y, l.width, l.height);
+                    ctx.fillStyle = '#FF9F9A';
+                    ctx.fillRect(l.x + 4, l.y + 2, l.width - 8, 3);
+                    ctx.restore();
+                });
+
+                // Золоті монети Robux (шестикутники з квадратом всередині)
+                this.coins.forEach(c => {
+                    if (c.collected) return;
+                    const cy = c.y + Math.sin(c.bob) * 5;
+                    ctx.save();
+                    ctx.translate(c.x, cy);
+                    ctx.fillStyle = '#F5B800';
+                    ctx.beginPath();
+                    for (let i = 0; i < 6; i++) {
+                        const angle = (Math.PI / 3) * i - Math.PI / 2;
+                        const px = Math.cos(angle) * c.radius;
+                        const py = Math.sin(angle) * c.radius;
+                        if (i === 0) ctx.moveTo(px, py);
+                        else ctx.lineTo(px, py);
+                    }
+                    ctx.closePath();
+                    ctx.fill();
+
+                    ctx.fillStyle = '#13161D';
+                    ctx.fillRect(-4, -4, 8, 8);
+                    ctx.fillStyle = '#FFF3B0';
+                    ctx.fillRect(-2, -2, 4, 4);
+                    ctx.restore();
+                });
+
+                // Частинки
+                this.particles.forEach(pt => {
+                    ctx.globalAlpha = Math.max(0, pt.life);
+                    ctx.fillStyle = pt.color;
+                    ctx.fillRect(pt.x, pt.y, pt.size, pt.size);
+                });
+                ctx.globalAlpha = 1;
+
+                // Персонаж гравця
+                this.drawAvatar();
+            }
+
+            loop() {
+                if (!this.isRunning) return;
+                this.update();
+                this.draw();
+                this.animFrameId = requestAnimationFrame(() => this.loop());
+            }
+        }
+
+        /* ====================================================================
+           8. ІНІЦІАЛІЗАЦІЯ ПОДІЙ ТА ЗАПУСК
+           ==================================================================== */
+        let obbyGame = null;
+
+        document.addEventListener('DOMContentLoaded', () => {
+            updateRobuxUI();
+            obbyGame = new RobloxObbyGame('obby-canvas');
+
+            // Кнопка звуку
+            const soundBtn = document.getElementById('sound-toggle');
+            soundBtn.addEventListener('click', () => {
+                const isMuted = sound.toggleMute();
+                soundBtn.textContent = isMuted ? '🔇' : '🔊';
+                if (!isMuted) sound.playClick();
+            });
+
+            // Навігація квесту
+            document.getElementById('btn-start-quest').addEventListener('click', startQuest);
+            document.getElementById('btn-next-question').addEventListener('click', nextQuestion);
+            document.getElementById('btn-restart-quest').addEventListener('click', startQuest);
+
+            // Перехід до симуляції гри
+            document.getElementById('btn-launch-game').addEventListener('click', () => {
+                sound.playClick();
+                showScreen('screen-game');
+                obbyGame.resize();
+                obbyGame.draw();
+            });
+
+            document.getElementById('btn-back-to-quest').addEventListener('click', () => {
+                sound.playClick();
+                obbyGame.isRunning = false;
+                showScreen('screen-result');
+            });
+
+            // Керування запуском забігу
+            document.getElementById('btn-start-run').addEventListener('click', () => {
+                sound.playClick();
+                obbyGame.start();
+            });
+
+            document.getElementById('btn-retry-run').addEventListener('click', () => {
+                sound.playClick();
+                obbyGame.start();
+            });
+
+            // Стрибки з клавіатури (Пробіл / Стрілка вгору / W)
+            window.addEventListener('keydown', (e) => {
+                if (e.code === 'Space' || e.code === 'ArrowUp' || e.code === 'KeyW') {
+                    if (document.getElementById('screen-game').classList.contains('active')) {
+                        e.preventDefault();
+                        if (obbyGame && obbyGame.isRunning) {
+                            obbyGame.jump();
+                        }
+                    }
+                }
+            });
+
+            // Стрибки по кліку або тапу на ігрове поле
+            const canvasEl = document.getElementById('obby-canvas');
+            canvasEl.addEventListener('pointerdown', (e) => {
+                e.preventDefault();
+                if (obbyGame && obbyGame.isRunning) {
+                    obbyGame.jump();
+                }
+            });
+        });
+    </script>
+</body>
+</html>
